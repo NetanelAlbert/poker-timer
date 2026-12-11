@@ -31,7 +31,7 @@ Produces: `app/build/outputs/apk/debug/app-debug.apk`
 ./gradlew testDebugUnitTest
 ```
 
-**Requirements**: JDK 17, Android SDK (minSdk 26, targetSdk/compileSdk 35). GitHub Actions CI builds and uploads the debug APK on every push as a downloadable artifact, so you can test without a local SDK.
+**Requirements**: JDK 17, Android SDK (minSdk 26, targetSdk/compileSdk 35). GitHub Actions CI builds and uploads the debug APK on every push as a downloadable artifact, so you can test without a local SDK. On pull requests into `master`, a **Dependency review** check fails if the change adds a dependency with a known high or critical vulnerability.
 
 ## Project Layout
 

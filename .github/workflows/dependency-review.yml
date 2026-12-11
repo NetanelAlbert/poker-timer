@@ -1,0 +1,43 @@
+name: Dependency review
+
+# Fails a PR that adds or upgrades to a dependency with a known high or critical
+# vulnerability. Dependencies already on master don't block PRs.
+# Gradle has no lockfile GitHub can read, so this job first submits the
+# resolved dependency graph (on pushes to master too, so PRs have a base to
+# compare against), then reviews the PR's changes.
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # needed to submit the dependency graph
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Submit dependency graph
+        uses: gradle/actions/dependency-submission@v4
+
+      - name: Review dependency changes
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 600
